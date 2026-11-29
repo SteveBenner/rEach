@@ -10,7 +10,7 @@ Student-first audit: the student's agent finds the examples it needs without a h
 
 Wiring: none.
 
-Build ✅ · Deploy ⚪ on main, not yet on test
+Build ✅ · Deploy 🟡 on test (prm_b499fb5eeb58fe0102c2, health ok, smoke smk_28bd7b66d9a8), not yet on stable
 
 ## The release gate scan skips agent session records on a private repository — 0.81.2
 

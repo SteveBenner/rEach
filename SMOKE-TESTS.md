@@ -12,6 +12,7 @@
 | part-recover | pass | 2026-11-22T12:20:11Z | smk_04a5d4646d4a | rEach 0.81.0 (05853cda, on test) in a scratch enrolled home with a stubbed in-memory policy: reach part recover, the ... |
 | windows-roots-fail-closed | pass | 2026-11-22T14:57:45Z | smk_7e199b3e22a4 | rEach 0.81.1 from a git archive of v0.81.1 on Linux, Ruby 3.3, Windows host forced on: a corrupt config.yml turns sto... |
 | release-gate-agent-records | pass | 2026-11-25T20:37:26Z | smk_17021332f248 | SecurityAuditScan.run and the model-audit diff filter driven on a scratch repo: private skips .tellem/ and .specstory... |
+| reach-feature-practice-readme | pass | 2026-11-29T22:30:56Z | smk_28bd7b66d9a8 | rEach 0.81.3 on test: the shipped and Codex-installed reach-feature skill names qualify/kit/practice/README.md in ste... |
 
 ## Ledger
 
@@ -631,4 +632,75 @@ entries:
     policy_digest: sha256:90f7b8ae98bbe4c1edd2466ebdde5b0f511b746e10d4263c5c5d02403be846e8
   prev: 44b3ab14c0fa8a78d11e64295e48b4469908f34dab832d3b3644f0bae2594e4c
   digest: 71cefc3753a1c56e6bd0e549622b9469619f1397ba6e87e1a66c5a4899d4d87d
+- id: smk_28bd7b66d9a8
+  recorded_at: '2026-11-29T22:30:56Z'
+  proves:
+    feature: reach-feature-practice-readme
+  verdict: pass
+  summary: 'rEach 0.81.3 on test: the shipped and Codex-installed reach-feature skill
+    names qualify/kit/practice/README.md in step 1 for a replay panel and in step
+    5; the A4 opportunities practice README holds the two labels. Not run: a real
+    student agent reading the new step.'
+  steps:
+  - run: git show origin/test:skills/reach-feature/SKILL.md at 6240c930 (v0.81.3,
+      promoted prm_b499fb5eeb58fe0102c2)
+    exit: 0
+    expect: step 1 names qualify/kit/practice/README.md for a replay panel before
+      "Read nothing else"; step 5 names the same file for the practice labels
+    observed: line 7 and line 11 carry both sentences
+  - run: grep the Codex plugin cache after rplugin install
+    exit: 0
+    expect: the installed 0.81.3 reach-feature SKILL.md carries the new step 1 line
+    observed: "~/.codex/plugins/cache/reach/reach/0.81.3/skills/reach-feature/SKILL.md
+      matches"
+  - run: read the Practice examples section of Grokit practice/readme/opportunities.a4s1.md,
+      the README the kit ships at that path for the A4 opportunities panel
+    exit: 0
+    expect: the labels the student's agent reported absent are listed
+    observed: Saturday Chain Clinic reply with no version, and Saturday Chain Clinic
+      reply from version 3
+  evidence:
+  - path: ".scratch/smoke/0.81.3-practice-readme/output.txt"
+    sha256: d5e1e8a07ee3b1814c00271e25783a7e31bc40822f06215ac833691e7de23ec3
+    bytes: 1798
+    kind: file
+  runner:
+    kind: agent
+    harness: claude-code
+    harness_version: 2.1.332
+    model: claude-opus-5-5
+    effort:
+  runtime:
+    os:
+      id: ubuntu
+      name: Ubuntu
+      version: '26.04'
+    kernel: 7.0.0-44-generic
+    arch: x86_64
+    platform: x86_64-linux-gnu
+    container: false
+    wsl: false
+    tz: PST
+    locale: en_US.UTF-8
+    ruby:
+      engine: ruby
+      version: 3.3.8
+      platform: x86_64-linux-gnu
+    polispec:
+      version: 0.61.3
+      edition: standard
+      commit: 5e76ddd73b786e01482d3a1cbec8e127d2835f12
+      dirty: false
+      install: pinned
+    rplugin: 1.20.6
+    enforce: enforce
+  target:
+    commit: 6240c930edf6982abd2c0ca249354788f675936f
+    branch: main
+    dirty: false
+    project: reach
+    env: dev
+    policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
+  prev: 71cefc3753a1c56e6bd0e549622b9469619f1397ba6e87e1a66c5a4899d4d87d
+  digest: b210397fa314d80b2b10935621b2b8c7dfb757302537febb0fa64bc9df680538
 ```
