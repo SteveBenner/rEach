@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.81.3] - 2026-11-29
+
+### Fixed
+
+- **The reach-feature skill names the practice README for a replay panel.** Step 1 listed the slice files to read and ended "Read nothing else", while step 5 told replay-panel scenarios to use "the shipped practice names, labels, and values" without saying where they are. A student's agent on an A4 panel read only the allowed files and raised a hand saying the practice example labels were absent, though `qualify/kit/practice/README.md` held them. Step 1 now adds that file for a replay panel, and step 5 names it. Edited in `skills/reach-feature/SKILL.md` and its template `specs/polispec/surfaces/skills/reach-feature.md`; `policy/behavior.json` rebuilt with `tools/policy.rb build`. `specs/app.yml` (STD-QUALIFY-PANEL-EXAMPLE) says so.
+
 ## [0.81.2] - 2026-11-25
 
 ### Changed

@@ -1,5 +1,17 @@
 # FEATURES — rEach
 
+## The feature skill points to the practice examples for a replay panel — 0.81.3
+
+The reach-feature skill now tells the agent to read `qualify/kit/practice/README.md` for a replay panel in its first step, and names the file again where panel scenarios must use the practice labels and values. Before this, the first step said to read nothing beyond the slice files, so an agent could miss the practice examples and ask the instructor for them.
+
+Verified on 2026-11-29 with `tools/policy.rb build` and `check` (no problems) and `Reach::BehaviorPolicy.problems` empty. Not exercised: a real student agent session reading the new step.
+
+Student-first audit: the student's agent finds the examples it needs without a hand raise or a wait on the instructor; no student data or behaviour changes.
+
+Wiring: none.
+
+Build ✅ · Deploy ⚪ on main, not yet on test
+
 ## The release gate scan skips agent session records on a private repository — 0.81.2
 
 On a private repository the deterministic release scan no longer reads the agent session record directories (`.tellem/` and `.specstory/`), which tools rewrite constantly and which blocked every release with critical findings. It reports one informational finding that counts the skipped paths, and the model audit no longer receives their diff sections. A public repository scans them exactly as before. It changes nothing a student runs.
