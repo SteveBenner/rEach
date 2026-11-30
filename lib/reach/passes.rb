@@ -444,7 +444,7 @@ module Reach
     end
 
     def local_unable(reason, scores)
-      @local_unable ||= reason.to_s.lines.first.to_s.strip[0, STDERR_TAIL_CHARS]
+      @local_unable ||= Reach::Debug.scrub_string(reason.to_s.lines.first.to_s.strip)[0, STDERR_TAIL_CHARS]
       scores.merge(unable: true)
     end
 
