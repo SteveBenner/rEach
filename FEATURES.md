@@ -1,5 +1,17 @@
 # FEATURES — rEach
 
+## The release gate scan reads smoke-ledger evidence paths as paths — 0.81.6
+
+The release scan's high-entropy check no longer flags the quoted evidence paths that `polispec smoke record` writes into `SMOKE-TESTS.md`. One long run directory name had blocked every later release with a high finding that only an override could pass. Only a relative file path on a ledger evidence line is skipped. Any other value on that line, any other key, the same line in another file, and every code literal are checked as before. It changes nothing a student runs.
+
+Verified on 2026-11-29 on Linux through `SecurityAuditScan.run` on a scratch repository: only the ledger evidence path cleared, while a 44-character token, a slashed base64 value, a `..` path, an `observed:` value, the same line in `docs/`, and a code constant stayed flagged. On the real Teach range v0.139.2 to 05ef1204 the old scan reproduced the gate's high finding at SMOKE-TESTS.md:692 and the new scan reported nothing. Not exercised: a gated push end to end.
+
+Student-first audit: n/a, release tooling only; no student-facing text, data or path changes.
+
+Wiring: Teach re-pins tools/security_audit/scan.rb (PIN.yml).
+
+Build ✅ · Deploy ⚪ on main, not yet on test
+
 ## A local-run fault names the file that could not load — 0.81.5
 
 When `reach passes score` finds that the local checks stop at start-up with a load error, the fault rEach sends to the course server now names the course file or library that could not load (wire revision 2026-11-29a), so instructors can see the cause without asking the student. It never sends a full path from the student's computer. The same wire revision carries two corrected live-session lines (W-API-LIVE answers 404 for a hand that is not the student's; the W-API-LIVE-MESSAGE Idempotency-Key is optional).

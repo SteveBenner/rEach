@@ -43,6 +43,9 @@ module SecurityAuditScan
   LOCAL_PATH = %r{(?:/home/[A-Za-z0-9._\-]+/|/Users/[A-Za-z0-9._\-]+/|[A-Za-z]:\\Users\\[A-Za-z0-9._\-]+\\)}
   QUOTED = /["']([^"'\s]{32,})["']/
   ENV_REFERENCE = %r{\A(?:\$[A-Za-z_][A-Za-z0-9_]*|\$\{[A-Za-z_][A-Za-z0-9_]*\})/}
+  SMOKE_LEDGER = %r{(?:\A|/)SMOKE-TESTS\.md\z}
+  SMOKE_EVIDENCE_LINE = /\A\s*(?:-\s+)?path:\s*["']([^"']*)["']\s*\z/
+  SMOKE_EVIDENCE_PATH = %r{\A(?:\.?[A-Za-z0-9_][A-Za-z0-9_.\-]*/)+[A-Za-z0-9_][A-Za-z0-9_\-]*(?:\.[A-Za-z0-9_\-]+)*\.[A-Za-z0-9]{1,8}\z}
   STUDENT_ID = /student[\s_\-]*id\D{0,24}(?<!\d)(\d{6,9})(?!\d)/i
   INSTITUTION_EMAIL = /[A-Za-z0-9._%+\-]+@(?:[A-Za-z0-9\-]+\.)+edu\b/i
 
@@ -259,8 +262,10 @@ module SecurityAuditScan
         end
 
         unless file =~ LOCK_FILE || chunked
+          evidence = file =~ SMOKE_LEDGER && text[SMOKE_EVIDENCE_LINE, 1]
           text.scan(QUOTED) do
             value = Regexp.last_match[1]
+            next if evidence == value && value.match?(SMOKE_EVIDENCE_PATH) && !value.split("/").include?("..")
             next unless entropy(value.sub(ENV_REFERENCE, "")) > 4.5
 
             add.call("high", "entropy", file, line, "High-entropy quoted string", "A #{value.length}-character string #{mask(value)} looks like a generated secret", value)

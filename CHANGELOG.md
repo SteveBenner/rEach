@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.81.6] - 2026-11-29
+
+### Fixed
+
+- **The release gate's high-entropy check no longer reads a smoke-ledger evidence path as a secret.** `polispec smoke record` writes each evidence file into `SMOKE-TESTS.md` as a quoted `path:` value, and a long run directory name made the quoted-string check (SEC-SCAN, entropy above 4.5) flag it as a generated secret. A smoke record that bumps no version lands in the next release's range, so one such line blocked every later gated push until an override. In a file named `SMOKE-TESTS.md`, `tools/security_audit/scan.rb` now skips the entropy check for the quoted value of an evidence line when it is a relative file path: at least one slash, path-safe segments, no `..` segment, and a file extension (`SMOKE_LEDGER`, `SMOKE_EVIDENCE_LINE`, `SMOKE_EVIDENCE_PATH`). The secret, roster, private-name, student-shape, and home-path checks still read that line. A value of any other shape on an evidence line, any other key, the same line in any other file, and every code literal are flagged as before. `specs/release_gate.yml` (SEC-SCAN `smoke_evidence`).
+
 ## [0.81.5] - 2026-11-29
 
 ### Fixed

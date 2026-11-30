@@ -125,6 +125,7 @@ visibility:
     private-name check, because its own text names its private hosts and repositories.
   local_path: an absolute home path is medium on a private repository and high on a public one
   agent_records: on a private repository SEC-SCAN skips every changed path under the agent session record directories .tellem/ and .specstory/ and adds one informational finding, category agent-records-skipped, that counts the skipped paths, and the model audit receives the diff without their sections; a public repository scans them like any other path (since 0.81.2)
+  smoke_evidence: in a file named SMOKE-TESTS.md, the polispec smoke ledger, the high-entropy quoted string check skips the quoted value of an evidence line (path, then one quoted value, alone on the line) when that value is a relative file path, with at least one slash, path-safe segments, no .. segment, and a file extension; every other check still reads the line, and a value of any other shape on that line, any other key, and the same line in any other file are checked as before (since 0.81.6). The ledger's sha256 and digest values are unquoted, so the quoted-string check never read them.
 facts:
   endpoint: the course server's release-gate facts answer, read with the gate's service token
   freshness: fetched on every run; never served from a cache, because a stale fact defeats a broken-state check
