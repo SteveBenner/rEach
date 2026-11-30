@@ -1,5 +1,17 @@
 # FEATURES — rEach
 
+## Candidate passes go on when the local checks cannot start — 0.81.4
+
+When the local checks cannot start on a student's computer (a load error, a missing gem, a build error), `reach passes score` now scores the candidates without them, as `reach qualify` already does, instead of ruling every candidate out. It names the cause and tells the agent to pick the highest candidate and qualify, so the course server decides. The cause it names is now the error line, not backtrace frames.
+
+Verified on 2026-11-29 with the real Cucumber runner and the 4.0.7-r3 runtime kit on Linux: an A4 workbench kit whose step file required a feature the kit does not ship crashed at start (exit 2); 0.81.3 hard-zeroed the code candidate, 0.81.4 kept it pickable and printed `cannot load such file -- grokit/not_shipped_in_kit (LoadError)`. A starting-copy candidate whose scenarios ran and failed was still hard-zeroed on both. Not exercised: Windows, a full `reach passes score` and `pick` in an enrolled workspace, the student's own missing file (still unknown).
+
+Student-first audit: a student whose computer cannot run the local checks is no longer stuck at a step with no way forward; the course server's run still decides, and nothing about grading or tries changes.
+
+Wiring: none.
+
+Build ✅ · Deploy ⬜ not yet on test
+
 ## The feature skill points to the practice examples for a replay panel — 0.81.3
 
 The reach-feature skill now tells the agent to read `qualify/kit/practice/README.md` for a replay panel in its first step, and names the file again where panel scenarios must use the practice labels and values. Before this, the first step said to read nothing beyond the slice files, so an agent could miss the practice examples and ask the instructor for them.

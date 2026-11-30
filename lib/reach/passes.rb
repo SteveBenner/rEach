@@ -22,6 +22,7 @@ module Reach
     CHECK_ERROR_WEIGHT = 0.25
     STDERR_TAIL_LINES = 3
     STDERR_TAIL_CHARS = 300
+    BACKTRACE_FRAME = /:\d+:in [`'][^`']*'\z/.freeze
     ERROR_CLASS = /\b((?:[A-Z][A-Za-z0-9]*::)*[A-Z][A-Za-z0-9]*(?:Error|Exception|NotFound|Missing|Failure))\b/.freeze
     WORD = /[a-z][a-z0-9_]{3,}/.freeze
     STOPWORDS = %w[that this with from when then they them have must should would only each every into than does there their which what will your input output].freeze
@@ -191,6 +192,7 @@ module Reach
       meta = Reach::Workspace.metadata(workspace)
       constraints = Reach::PlanAudit.constraints(workspace)
       @run_faults = {}
+      @local_unable = nil
       rows = numbers.map { |number| score_candidate(workspace, meta, constraints, point, number) }
       record = {
         "schema" => SCHEMA_SCORE,
@@ -200,6 +202,7 @@ module Reach
         "at" => now,
         "candidates" => rows
       }
+      record["local_unable"] = @local_unable if @local_unable
       Reach::StateFile.write_atomic(score_path(workspace, point), JSON.generate(record))
       Reach::Ledger.append(workspace, "passes_score", "point" => point, "candidates" => rows.length)
       record
@@ -326,8 +329,8 @@ module Reach
       ports = faked ? 0.0 : called
 
       local = local_scores(workspace, meta, qualify, point, dir, hard)
-      probe_rows = Reach::Probe.run(workspace, root: dir)
-      probe = if Reach::Probe.mode == "off" || Reach::Probe.required_ports(workspace).empty?
+      probe_rows = local[:unable] ? [] : Reach::Probe.run(workspace, root: dir)
+      probe = if local[:unable] || Reach::Probe.mode == "off" || Reach::Probe.required_ports(workspace).empty?
                 1.0
               else
                 probe_rows.empty? ? 0.0 : probe_rows.count { |row| row["sensitive"] }.to_f / probe_rows.length
@@ -409,14 +412,26 @@ module Reach
 
     def local_scores(workspace, meta, qualify, point, dir, hard)
       zero = { starting_copy: 0.0, consistency: 0.0 }
-      return { starting_copy: 1.0, consistency: 1.0 } unless qualify["local"] && qualify["tag"]
+      neutral = { starting_copy: 1.0, consistency: 1.0 }
+      return neutral unless qualify["local"] && qualify["tag"]
 
       env, _dropped = Reach::Qualify.sanitize_env(qualify["env"])
       judge_pass = point == "code" || !code_is_starting_copy?(workspace, meta)
       pass_dir = Reach::Qualify.assemble_local(workspace, meta, stub: false, root: dir, name: "score-#{File.basename(dir)}-pass")
-      Reach::Suite.select_lock!(pass_dir)
-      gems = Reach::Suite.install_gems(pass_dir)
-      rows, failure = run_rows(pass_dir, gems, qualify["tag"], env)
+      begin
+        Reach::Suite.select_lock!(pass_dir)
+        gems = Reach::Suite.install_gems(pass_dir)
+        rows, failure = run_rows(pass_dir, gems, qualify["tag"], env)
+      rescue Reach::Error, Errno::ENOENT, Errno::EACCES => e
+        return local_unable(e.message, neutral)
+      end
+      return local_unable(failure["text"], neutral) if failure && failure["environment"]
+
+      failing = Array(rows).reject { |row| row["result"] == "passed" }
+      if !failing.empty? && failing.all? { |row| Reach::Qualify.environment_failure?(row["message"]) }
+        return local_unable(failing.first["message"], neutral)
+      end
+
       passed = !rows.nil? && !rows.empty? && rows.all? { |row| row["result"] == "passed" }
       hard << local_failure(rows, failure) if judge_pass && !passed
 
@@ -426,6 +441,11 @@ module Reach
       return zero.merge(starting_copy: starting) if rows.nil?
 
       { starting_copy: starting, consistency: judge_pass ? (passed ? 1.0 : 0.0) : 1.0 }
+    end
+
+    def local_unable(reason, scores)
+      @local_unable ||= reason.to_s.lines.first.to_s.strip[0, STDERR_TAIL_CHARS]
+      scores.merge(unable: true)
     end
 
     def local_failure(rows, failure = nil)
@@ -460,13 +480,14 @@ module Reach
 
       lines = output["stderr"].to_s.lines.map(&:strip).reject(&:empty?)
       error = lines.map { |line| line[ERROR_CLASS, 1] }.compact.first
-      said = lines.reject { |line| line.match?(/\Afrom\s/) }
+      said = lines.reject { |line| line.match?(/\Afrom\s/) || line.match?(BACKTRACE_FRAME) }
       tail = Reach::Debug.scrub_string(said.last(STDERR_TAIL_LINES).join(" | "))
       tail = "#{tail[0, STDERR_TAIL_CHARS]}..." if tail.length > STDERR_TAIL_CHARS
       status = output["status"]
       text = "the local run ended#{status.nil? ? '' : " with exit status #{status}"} before Cucumber wrote its report"
       text += tail.empty? ? " and printed no error" : "; it printed: #{tail}"
-      { "cause" => "no_report", "exit" => status, "error" => error, "text" => text }
+      environment = Reach::Qualify.environment_failure?(Reach::Qualify.first_error_line(output["stderr"]))
+      { "cause" => "no_report", "exit" => status, "error" => error, "text" => text, "environment" => environment }
     end
 
     def emit_run_fault(failure)
@@ -619,6 +640,7 @@ module Reach
       end
       winner = best(Array(record["candidates"]))
       lines << (winner ? "Highest: #{winner['n']} #{winner['lens']} (#{format('%.3f', winner['confidence'])})" : "No candidate can be installed.")
+      lines << Reach::Messages.text("M-PASSES-LOCAL-UNABLE", reason: record["local_unable"]) if record["local_unable"]
       lines.join("\n")
     end
 

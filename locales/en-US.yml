@@ -394,6 +394,7 @@ messages:
   M-PATTERNS-TIMEOUT: "The pattern {id} took too long on this computer and was skipped."
   M-PATTERNS-TIMEOUT-FIX: "Tell your instructors; nothing is wrong with your work."
   M-PASSES-NOT-VIABLE: "reach: every {point} candidate was ruled out (see the hard zero reasons in the score). Write new candidates that avoid them, then score again."
+  M-PASSES-LOCAL-UNABLE: "The local checks could not run on this computer ({reason}), so rEach scored the candidates without them. This is not a fault in any candidate: do not rewrite them for it. Pick the highest candidate, then run reach qualify; the course server runs the scenarios and its result decides this slice. To repair the local checks later, run reach runtime install."
   M-PASSES-LOW-CONFIDENCE: "rEach's confidence in this pick is below one half. Tell the student plainly that this solution is the best of the candidates but is not well supported yet, and what you will check next, before you qualify."
   M-PASSES-HAND-SUMMARY: "The AI partner could not get {cutout} ({slice}) through the candidate passes or the pattern ledger after {count} tries."
   M-QUALIFY-PASSES: "A qualification needs the candidate passes first. Run the reach-passes skill for the point that is missing ({points}), then try again."

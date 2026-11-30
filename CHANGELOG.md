@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.81.4] - 2026-11-29
+
+### Fixed
+
+- **`reach passes score` no longer rules out every candidate when the local checks cannot start.** On a computer where the local Cucumber run stopped at start-up with a `LoadError`, every code candidate was hard-zeroed with `local_pass failed`, so `reach passes pick` refused with `M-PASSES-NOT-VIABLE` and the starting copy stayed in place (a Windows student on A4, 2026-11-29). `reach qualify` has treated the same failure as `M-QUALIFY-LOCAL-UNABLE` since 0.56.17. `Reach::Passes.local_scores` (`lib/reach/passes.rb`) now applies that rule: a `Reach::Error`, `Errno::ENOENT` or `Errno::EACCES` from `Suite.select_lock!`, `Suite.install_gems` or the run, a run with no report whose first error line `Reach::Qualify.environment_failure?` matches, or a run whose failing scenarios all carry such a message adds no hard zero, skips the starting-copy run and the port probe, and scores those criteria as when a slice has no local run. The score record carries `local_unable`, and `render_score` ends with the new `M-PASSES-LOCAL-UNABLE` (`locales/en-US.yml`): the cause, pick the highest, run `reach qualify`, and `reach runtime install` to repair. A scenario that ran and failed for any other reason is still a hard zero.
+- **The local run's printed cause is the error, not backtrace frames.** Cucumber 11 prints frames without a leading `from`, so the three stderr lines the 0.80.2 reason kept were frames. `Passes::BACKTRACE_FRAME` now drops any line that is only a frame, and the reason reads, for example, `cannot load such file -- grokit/not_shipped_in_kit (LoadError)`. `specs/app.yml` (STD-PASSES-LOCAL-UNABLE, STD-PASSES-RUN-CAUSE, STD-WEIGHTED-PASSES) says so.
+
 ## [0.81.3] - 2026-11-29
 
 ### Fixed
