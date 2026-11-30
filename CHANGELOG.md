@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.81.5] - 2026-11-29
+
+### Fixed
+
+- **A passes local-run fault names the file that could not load (wire revision 2026-11-29a).** The 0.81.4 fault for a local Cucumber run that wrote no report carried only the error class, so instructors saw `LoadError` and never which file. `Reach::Passes.missing_feature` (`lib/reach/passes.rb`) takes the feature after `cannot load such file --`, or else the `.so`, `.dll` or `.bundle` file a `LoadError` line names, turns backslashes into slashes, cuts an absolute, `~` or `..` path to its last segment, and keeps it only when it is 1 to 80 characters of `A-Z a-z 0-9 _ + . / -`; `emit_run_fault` adds it as `missing_feature`, outside the W-ISSUE-2 signature. `specs/wire.yml` W-DBG-FAULT says so, and the same revision folds in two live-session corrections drafted on 2026-11-24: W-API-LIVE answers 404, not 400, for a `hand_id` that is not the student's, and the W-API-LIVE-MESSAGE Idempotency-Key is optional. `specs/app.yml` (STD-PASSES-RUN-CAUSE) says so. Teach re-pins the wire from this change.
+
 ## [0.81.4] - 2026-11-29
 
 ### Fixed

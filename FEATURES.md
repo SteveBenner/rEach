@@ -1,5 +1,17 @@
 # FEATURES — rEach
 
+## A local-run fault names the file that could not load — 0.81.5
+
+When `reach passes score` finds that the local checks stop at start-up with a load error, the fault rEach sends to the course server now names the course file or library that could not load (wire revision 2026-11-29a), so instructors can see the cause without asking the student. It never sends a full path from the student's computer. The same wire revision carries two corrected live-session lines (W-API-LIVE answers 404 for a hand that is not the student's; the W-API-LIVE-MESSAGE Idempotency-Key is optional).
+
+Verified on 2026-11-29 through `Reach::Passes.missing_feature` and a real Cucumber run with the runtime kit on Linux. Not exercised: Windows, delivery to a real Teach.
+
+Student-first audit: the student no longer has to find and copy an error line for instructors to learn why their checks cannot run; nothing a student typed or wrote is sent.
+
+Wiring: Teach re-pins specs/wire.yml (PIN.yml).
+
+Build ✅ · Deploy ⬜ not yet on test
+
 ## Candidate passes go on when the local checks cannot start — 0.81.4
 
 When the local checks cannot start on a student's computer (a load error, a missing gem, a build error), `reach passes score` now scores the candidates without them, as `reach qualify` already does, instead of ruling every candidate out. It names the cause and tells the agent to pick the highest candidate and qualify, so the course server decides. The cause it names is now the error line, not backtrace frames.
@@ -10,7 +22,7 @@ Student-first audit: a student whose computer cannot run the local checks is no 
 
 Wiring: none.
 
-Build ✅ · Deploy ⬜ not yet on test
+Build ✅ · Deploy 🟡 on test (prm_71fad40761b46368a0d9, health ok, smoke smk_ea4a7f93c642), not yet on stable
 
 ## The feature skill points to the practice examples for a replay panel — 0.81.3
 

@@ -2,7 +2,7 @@ schema: teach-reach.wire/v1
 name: Teach-Reach wire protocol
 protocol: 1
 recorded: '2026-10-18'
-revision: 2026-11-21b
+revision: 2026-11-29a
 status: normative
 security_validation:
   id: W-VAL-1
@@ -1619,8 +1619,8 @@ routes:
       diagnosis: {type: object, required: false, note: "since 2026-10-04c (W-LIVE-10): {code: the instructor unlock code stored on this install}; asks for a diagnosis session, and hand_id is then absent"}
     response_200: {session: W-LIVE-SESSION}
     errors:
-      400 invalid_request: "a consent outside W-LIVE-2 or W-LIVE-10, a hand_id that is not a hand of this student, or a diagnosis that is not {code: string}"
-      404 not_found: "live sessions are switched off on this Teach"
+      400 invalid_request: "a consent outside W-LIVE-2 or W-LIVE-10, or a diagnosis that is not {code: string}"
+      404 not_found: "live sessions are switched off on this Teach, or a hand_id that is not a hand of this student"
       409 conflict: "details.reason live_capacity: three live sessions are already open on this Teach; details.reason diagnosis_refused: the instructor code is malformed, signed by a key this Teach does not pin, or revoked (W-LIVE-10)"
     notes: >-
       Since revision 2026-10-03f. Asks the instructors for a live session. The session starts as requested and opens
@@ -1660,7 +1660,7 @@ routes:
     method: POST
     path: /api/v1/live/:id/messages
     auth: "install, or device (W-AUTH-10) since 2026-11-05a"
-    idempotency_key: required
+    idempotency_key: optional
     request:
       kind: {enum: [note, agent, action_result]}
       text: {type: string, note: "at most 4000 bytes; at most 16384 bytes for an action_result"}
@@ -1673,7 +1673,8 @@ routes:
       409 conflict: "details.reason not_open, co_debug_off (an agent message in a session without co-debug), message_cap or message_rate (W-LIVE-7)"
     notes: >-
       Since revision 2026-10-03f. A repeat with the same Idempotency-Key, and a second result for one action, answer
-      the stored message.
+      the stored message. The header is optional and Reach sends it: a request without it, or with an empty one, stores
+      a new message, apart from a second result for one action.
   - id: W-API-LIVE-END
     method: POST
     path: /api/v1/live/:id/end
@@ -2178,7 +2179,7 @@ debug:
     - brain (captures, recalls, refusals)
     - update (phase, outcome, versions)
     - error (exception class, message id or a scrubbed message, the first 12 backtrace frames relative to the plugin root)
-    - fault (where it happened, exception class, errno name, message id, the first 12 backtrace frames relative to the plugin root, what the person was shown; since 2026-10-02b, W-DBG-FAULT; fault_id since 2026-10-03c, W-ISSUE-2; reach_version, the version of the Reach that recorded it, since 2026-10-06c; tls_reason and tls_issuer on a tls_certificate fault since 2026-11-21b)
+    - fault (where it happened, exception class, errno name, message id, the first 12 backtrace frames relative to the plugin root, what the person was shown; since 2026-10-02b, W-DBG-FAULT; fault_id since 2026-10-03c, W-ISSUE-2; reach_version, the version of the Reach that recorded it, since 2026-10-06c; tls_reason and tls_issuer on a tls_certificate fault since 2026-11-21b; missing_feature on a passes:local_run fault since 2026-11-29a)
     - link (the Teach connection changed: state lost|back, the failure that caused it, outage_s on back; since 2026-10-02b, W-DBG-FAULT)
     - storage (since 2026-10-02d, W-DBG-KINDS-2: corpus_mb, brain_mb, total_mb, tier, outcome measured|warned|demanded|compact_started|compacted|compact_failed, before_mb and after_mb on compacted)
     - import (since 2026-10-02d, W-DBG-KINDS-2: vendor, mode brain|copy, outcome started|progress|finished|failed|cancelled, conversations, done, bytes, findings_queued)
@@ -2215,7 +2216,12 @@ debug:
       a fault whose cause is tls_certificate also carries tls_reason (one of expired, not_yet_valid, self_signed,
       untrusted_issuer, hostname, other) and tls_issuer (the presented certificate's issuer common name, printable
       ASCII, at most 80 characters, or absent); neither is part of the W-ISSUE-2 signature, Teach stores them as any
-      other field, and an older Reach sends neither.
+      other field, and an older Reach sends neither. Since revision 2026-11-29a a fault whose where is passes:local_run
+      and whose cause is no_report may carry missing_feature: the feature a LoadError could not load (from cannot load
+      such file -- <feature>), or else the file name of a native library whose LoadError names it, with backslashes as
+      slashes, cut to its last path segment when it is absolute, starts with ~ or holds .., then sent only when it is 1
+      to 80 characters from A-Z, a-z, 0-9 and _ + . / -; it is the only text a fault event takes from an error message,
+      it is not part of the W-ISSUE-2 signature, Teach stores it as any other field, and an older Reach never sends it.
   W-DBG-RENDER:
     rule: >-
       While debug mode is on, Reach shows the person a debug block at the end of each turn, and reach debug show prints

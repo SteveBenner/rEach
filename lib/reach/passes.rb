@@ -23,6 +23,9 @@ module Reach
     STDERR_TAIL_LINES = 3
     STDERR_TAIL_CHARS = 300
     BACKTRACE_FRAME = /:\d+:in [`'][^`']*'\z/.freeze
+    MISSING_FEATURE = /cannot load such file -- (\S+)/.freeze
+    LOADED_LIBRARY = /\s-\s(\S+\.(?:so|dll|bundle))\b/.freeze
+    SAFE_FEATURE = %r{\A[A-Za-z0-9_+./-]{1,80}\z}.freeze
     ERROR_CLASS = /\b((?:[A-Z][A-Za-z0-9]*::)*[A-Z][A-Za-z0-9]*(?:Error|Exception|NotFound|Missing|Failure))\b/.freeze
     WORD = /[a-z][a-z0-9_]{3,}/.freeze
     STOPWORDS = %w[that this with from when then they them have must should would only each every into than does there their which what will your input output].freeze
@@ -487,7 +490,17 @@ module Reach
       text = "the local run ended#{status.nil? ? '' : " with exit status #{status}"} before Cucumber wrote its report"
       text += tail.empty? ? " and printed no error" : "; it printed: #{tail}"
       environment = Reach::Qualify.environment_failure?(Reach::Qualify.first_error_line(output["stderr"]))
-      { "cause" => "no_report", "exit" => status, "error" => error, "text" => text, "environment" => environment }
+      { "cause" => "no_report", "exit" => status, "error" => error, "text" => text, "environment" => environment,
+        "missing_feature" => missing_feature(lines) }
+    end
+
+    def missing_feature(lines)
+      raw = lines.map { |line| line[MISSING_FEATURE, 1] || (line.include?("LoadError") ? line[LOADED_LIBRARY, 1] : nil) }.compact.first
+      return nil unless raw
+
+      path = raw.tr("\\", "/")
+      path = path.split("/").last.to_s if path.start_with?("/", "~") || path.match?(%r{\A[A-Za-z]:/}) || path.split("/").include?("..")
+      path.match?(SAFE_FEATURE) ? path : nil
     end
 
     def emit_run_fault(failure)
@@ -499,11 +512,10 @@ module Reach
         "where" => "passes:local_run", "exception" => nil, "errno" => nil, "message_id" => nil,
         "cause" => failure["cause"], "frames" => [], "shown" => nil
       }
-      Reach::Debug.emit_always(
-        "fault",
-        fields.merge("fault_id" => Reach::Issues.signature(fields), "reach_version" => Reach::VERSION,
-                     "exit" => failure["exit"], "error" => failure["error"])
-      )
+      emitted = fields.merge("fault_id" => Reach::Issues.signature(fields), "reach_version" => Reach::VERSION,
+                             "exit" => failure["exit"], "error" => failure["error"])
+      emitted["missing_feature"] = failure["missing_feature"] if failure["missing_feature"]
+      Reach::Debug.emit_always("fault", emitted)
     end
 
     def best(rows)
