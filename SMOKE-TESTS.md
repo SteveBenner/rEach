@@ -15,6 +15,7 @@
 | reach-feature-practice-readme | pass | 2026-11-29T22:30:56Z | smk_28bd7b66d9a8 | rEach 0.81.3 on test: the shipped and Codex-installed reach-feature skill names qualify/kit/practice/README.md in ste... |
 | passes-local-unable | pass | 2026-11-30T01:41:59Z | smk_ea4a7f93c642 | rEach 0.81.4 a3b06dda: reach passes scoring keeps a candidate pickable and names the cause when the local Cucumber ru... |
 | passes-missing-feature | pass | 2026-11-30T02:31:52Z | smk_1dbdefd16d71 | rEach 0.81.5 0e6a8fa5: a passes local run that cannot start files a passes:local_run fault naming the missing file (m... |
+| scan-smoke-evidence-paths | pass | 2026-11-30T02:53:44Z | smk_c690c9e5139a | SEC-SCAN's entropy check clears a relative evidence path on a SMOKE-TESTS.md path line and still flags secret-shaped ... |
 
 ## Ledger
 
@@ -864,4 +865,89 @@ entries:
     policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
   prev: 0e4fb8adde65b95d715cd4625d46462c874ec099fb682806e39d8da2b50204f6
   digest: 4ef2acbdd6278df37475c9a764b83bd254608f241ce4ee408ff0ad12d6f24120
+- id: smk_c690c9e5139a
+  recorded_at: '2026-11-30T02:53:44Z'
+  proves:
+    feature: scan-smoke-evidence-paths
+  verdict: pass
+  summary: 'SEC-SCAN''s entropy check clears a relative evidence path on a SMOKE-TESTS.md
+    path line and still flags secret-shaped values on that line, other keys, other
+    files and code; on Teach v0.139.2 to 05ef1204 the old scan reproduces the gate''s
+    SMOKE-TESTS.md:692 finding and the new one reports none. Unproven: a gated push
+    end to end.'
+  steps:
+  - run: 'ruby drive.rb tools/security_audit/scan.rb <scratch repo> on 553d8c1d: one
+      commit adding ledger evidence lines, secret-shaped values on and off evidence
+      lines, the same evidence line in docs/, and a code constant; SecurityAuditScan.run,
+      private'
+    exit: 0
+    expect: only the relative evidence path on a SMOKE-TESTS.md path line clears;
+      every secret-shaped value stays flagged
+    observed: 'evidence path clear; 44-character token, slashed base64, .. path, observed:
+      value, docs/ copy and code constant FLAGGED (6 entropy findings)'
+  - run: the same drive.rb with the 0.81.5 scan.rb from origin/main
+    exit: 0
+    expect: the old scan also flags the evidence path
+    observed: evidence path FLAGGED; 7 entropy findings
+  - run: SecurityAuditScan.run over the Teach range v0.139.2 to 05ef1204 with the
+      new and the old scan
+    exit: 0
+    expect: old reproduces the gate's high finding; new reports none
+    observed: 'old: high entropy SMOKE-TESTS.md 692; new: count 0'
+  - run: SecurityAuditScan.run over rEach v0.81.5 to 553d8c1d, public
+    exit: 0
+    expect: this release's own diff is clean
+    observed: count 0
+  evidence:
+  - path: ".scratch/smoke/scan-evidence/cases.txt"
+    sha256: cc24766268de7b98b1301a54dec3f26d169edb23dd900f5389e39d7c8f624511
+    bytes: 1342
+    kind: log
+  - path: ".scratch/smoke/scan-evidence/teach-range.txt"
+    sha256: 25184b6ead2e4f154ddc38b03cb1f7067b7997fca03266e4341b9bd06c190277
+    bytes: 91
+    kind: log
+  - path: ".scratch/smoke/scan-evidence/drive.rb"
+    sha256: c1f2704ff707617c76226c618341042e1ca24025774c0e8c7001598910cfde5b
+    bytes: 1951
+    kind: script
+  runner:
+    kind: agent
+    harness: claude
+    harness_version:
+    model: claude-opus-5-5
+    effort:
+  runtime:
+    os:
+      id: ubuntu
+      name: Ubuntu
+      version: '26.04'
+    kernel: 7.0.0-44-generic
+    arch: x86_64
+    platform: x86_64-linux-gnu
+    container: false
+    wsl: false
+    tz: PST
+    locale: en_US.UTF-8
+    ruby:
+      engine: ruby
+      version: 3.3.8
+      platform: x86_64-linux-gnu
+    polispec:
+      version: 0.61.3
+      edition: standard
+      commit: 5e76ddd73b786e01482d3a1cbec8e127d2835f12
+      dirty: false
+      install: pinned
+    rplugin: 1.20.6
+    enforce: enforce
+  target:
+    commit: 553d8c1daf4ca799a2a85596146e74582d921821
+    branch: fix/scan-smoke-evidence-paths
+    dirty: false
+    project: reach
+    env: dev
+    policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
+  prev: 4ef2acbdd6278df37475c9a764b83bd254608f241ce4ee408ff0ad12d6f24120
+  digest: 752610df2b9c1a5f91303ab94a1bbdfcba48c85c2faaaa71596cc695f7c0b5de
 ```
