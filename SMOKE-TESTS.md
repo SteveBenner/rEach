@@ -14,6 +14,7 @@
 | release-gate-agent-records | pass | 2026-11-25T20:37:26Z | smk_17021332f248 | SecurityAuditScan.run and the model-audit diff filter driven on a scratch repo: private skips .tellem/ and .specstory... |
 | reach-feature-practice-readme | pass | 2026-11-29T22:30:56Z | smk_28bd7b66d9a8 | rEach 0.81.3 on test: the shipped and Codex-installed reach-feature skill names qualify/kit/practice/README.md in ste... |
 | passes-local-unable | pass | 2026-11-30T01:41:59Z | smk_ea4a7f93c642 | rEach 0.81.4 a3b06dda: reach passes scoring keeps a candidate pickable and names the cause when the local Cucumber ru... |
+| passes-missing-feature | pass | 2026-11-30T02:31:52Z | smk_1dbdefd16d71 | rEach 0.81.5 0e6a8fa5: a passes local run that cannot start files a passes:local_run fault naming the missing file (m... |
 
 ## Ledger
 
@@ -781,4 +782,86 @@ entries:
     policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
   prev: b210397fa314d80b2b10935621b2b8c7dfb757302537febb0fa64bc9df680538
   digest: 0e4fb8adde65b95d715cd4625d46462c874ec099fb682806e39d8da2b50204f6
+- id: smk_1dbdefd16d71
+  recorded_at: '2026-11-30T02:31:52Z'
+  proves:
+    feature: passes-missing-feature
+  verdict: pass
+  summary: 'rEach 0.81.5 0e6a8fa5: a passes local run that cannot start files a passes:local_run
+    fault naming the missing file (missing_feature, wire 2026-11-29a) with an unchanged
+    fault_id, and Teach 0.139.2 accepts it. Real Cucumber and runtime kit on Linux;
+    Windows and delivery to a running Teach not exercised.'
+  steps:
+  - run: REACH_HOME=$SCRATCH/smoke/home5 ruby passes_env.rb <0.81.5 lib> $SCRATCH
+      v815  (A4 workbench.a4s1 kit, real Cucumber 11.1.1 on runtime 4.0.7-r3, Linux)
+    exit: 0
+    expect: the LoadError run keeps the candidate pickable and the spooled passes:local_run
+      fault carries missing_feature with an unchanged fault_id
+    observed: 'A: hard_zero [], local_unable names ''cannot load such file -- grokit/not_shipped_in_kit
+      (LoadError)''; B still hard-zeroed; spooled fault fields where passes:local_run,
+      cause no_report, exit 2, error LoadError, missing_feature grokit/not_shipped_in_kit,
+      fault_id dc24f749e2710fec, reach_version 0.81.5'
+  - run: Reach::Passes.missing_feature on six stderr lines
+    exit: 0
+    expect: a course feature kept whole, an absolute or .. path cut to its last segment,
+      a native library named by file, unsafe or absent text dropped
+    observed: grokit/workbench/behaviours/disable_unauthorized; foo; openssl.so; passwd;
+      nil for grokit/$(rm); nil for a line with no load error
+  - run: Teach 0.139.2 (82bb5c25) DebugEvents.validate_batch! on the spooled event
+    exit: 0
+    expect: Teach accepts the new field under the re-pinned wire
+    observed: accepted; Teach::Wire.digest eb2060d9 equals this release's specs/wire.yml
+      (Teach smoke smk_20e3c411b8b3)
+  evidence:
+  - path: ".scratch/smoke/passes-missing-feature/fault-event.jsonl"
+    sha256: 6712eed80591e20454798f47318ecf6d9ffe0b49a8aee882e697c3940746b753
+    bytes: 458
+    kind: log
+  - path: ".scratch/smoke/passes-missing-feature/score-0.81.5.json"
+    sha256: c0d2f5343f967eb94bf4e79755e3be2ece60704015911b4f59f14364d74304c8
+    bytes: 2147
+    kind: log
+  - path: ".scratch/smoke/passes-missing-feature/passes_env.rb"
+    sha256: 7e612a509eb8f898f47feab26e222cb2b604589217181f2e0f110e5f7f66ac8a
+    bytes: 2699
+    kind: script
+  runner:
+    kind: agent
+    harness: claude-code
+    harness_version: 2.1.332
+    model: claude-opus-5-5
+    effort:
+  runtime:
+    os:
+      id: ubuntu
+      name: Ubuntu
+      version: '26.04'
+    kernel: 7.0.0-44-generic
+    arch: x86_64
+    platform: x86_64-linux-gnu
+    container: false
+    wsl: false
+    tz: PST
+    locale: en_US.UTF-8
+    ruby:
+      engine: ruby
+      version: 3.3.8
+      platform: x86_64-linux-gnu
+    polispec:
+      version: 0.61.3
+      edition: standard
+      commit: 5e76ddd73b786e01482d3a1cbec8e127d2835f12
+      dirty: false
+      install: pinned
+    rplugin: 1.20.6
+    enforce: enforce
+  target:
+    commit: 0e6a8fa5ece5af2f90a6fc9fa0aa40e4b795d488
+    branch: fix/passes-missing-feature
+    dirty: false
+    project: reach
+    env: dev
+    policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
+  prev: 0e4fb8adde65b95d715cd4625d46462c874ec099fb682806e39d8da2b50204f6
+  digest: 4ef2acbdd6278df37475c9a764b83bd254608f241ce4ee408ff0ad12d6f24120
 ```
