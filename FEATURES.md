@@ -4,13 +4,13 @@
 
 When `reach passes score` finds that the local checks stop at start-up with a load error, the fault rEach sends to the course server now names the course file or library that could not load (wire revision 2026-11-29a), so instructors can see the cause without asking the student. It never sends a full path from the student's computer. The same wire revision carries two corrected live-session lines (W-API-LIVE answers 404 for a hand that is not the student's; the W-API-LIVE-MESSAGE Idempotency-Key is optional).
 
-Verified on 2026-11-29 through `Reach::Passes.missing_feature` and a real Cucumber run with the runtime kit on Linux. Not exercised: Windows, delivery to a real Teach.
+Verified on 2026-11-29 through `Reach::Passes.missing_feature` and a real Cucumber run with the runtime kit on Linux (smoke smk_1dbdefd16d71); Teach 0.139.2's own validation accepts the field (Teach smoke smk_20e3c411b8b3). Not exercised: Windows, delivery over HTTP to a running Teach.
 
 Student-first audit: the student no longer has to find and copy an error line for instructors to learn why their checks cannot run; nothing a student typed or wrote is sent.
 
-Wiring: Teach re-pins specs/wire.yml (PIN.yml).
+Wiring: Teach re-pins specs/wire.yml (PIN.yml); Teach 0.139.2 carries it and is on stable.
 
-Build ✅ · Deploy ⬜ not yet on test
+Build ✅ · Deploy 🟡 on test (prm_464cb0d1340c3b31eb84, health ok, smoke smk_1dbdefd16d71), not yet on stable
 
 ## Candidate passes go on when the local checks cannot start — 0.81.4
 
