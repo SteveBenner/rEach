@@ -16,6 +16,7 @@
 | passes-local-unable | pass | 2026-11-30T01:41:59Z | smk_ea4a7f93c642 | rEach 0.81.4 a3b06dda: reach passes scoring keeps a candidate pickable and names the cause when the local Cucumber ru... |
 | passes-missing-feature | pass | 2026-11-30T02:31:52Z | smk_1dbdefd16d71 | rEach 0.81.5 0e6a8fa5: a passes local run that cannot start files a passes:local_run fault naming the missing file (m... |
 | scan-smoke-evidence-paths | pass | 2026-11-30T02:53:44Z | smk_c690c9e5139a | SEC-SCAN's entropy check clears a relative evidence path on a SMOKE-TESTS.md path line and still flags secret-shaped ... |
+| grade-build-notes | pass | 2026-11-30T13:48:58Z | smk_d5f91196090d | rEach 0.82.0 8618def3: build_notes on a panel grade receipt render as at most five note lines under the graded line w... |
 
 ## Ledger
 
@@ -950,4 +951,77 @@ entries:
     policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
   prev: 4ef2acbdd6278df37475c9a764b83bd254608f241ce4ee408ff0ad12d6f24120
   digest: 752610df2b9c1a5f91303ab94a1bbdfcba48c85c2faaaa71596cc695f7c0b5de
+- id: smk_d5f91196090d
+  recorded_at: '2026-11-30T13:48:58Z'
+  proves:
+    feature: grade-build-notes
+  verdict: pass
+  summary: 'rEach 0.82.0 8618def3: build_notes on a panel grade receipt render as
+    at most five note lines under the graded line with an unchanged first line, verify
+    and acknowledge with the field signed, and rEach 0.81.6 ignores them (real Reach::Receipts
+    code, throwaway key)'
+  steps:
+  - run: ruby -I lib verify.rb on rEach 0.82.0 (8618def3), receipts signed with a
+      throwaway RSA key through Reach::Crypto.sign_pss over canonical JSON, calling
+      Reach::Receipts.message_for, Receipts.verify!, Receipts.store and ReceiptAcks.record
+    exit: 0
+    expect: absent, empty, nil and non-list build_notes read as before; notes show
+      at most five lines with a count of the rest; the signature and the acknowledgment
+      digest cover the field
+    observed: absent, [], nil and non-list give the graded line only; seven notes
+      give the header, five lines and 'and 2 more.'; five notes no count line; a note
+      with no line shows file and message; verify! accepts, a tampered copy is refused,
+      the ack digest equals the canonical JSON digest and includes build_notes
+  - run: the same script with -I pointing at a git archive of rEach 0.81.6
+    exit: 0
+    expect: an older rEach ignores build_notes
+    observed: every case shows the same graded first line and no notes
+  evidence:
+  - path: ".scratch/smoke/0.82.0-build-notes/verify-primary.log"
+    sha256: 19ed1af876de17e5ac6d7ee7a6ccd694c85a1d6e2d0c60e26db39eb328fa4fd9
+    bytes: 1594
+    kind: file
+  - path: ".scratch/smoke/0.82.0-build-notes/verify-old.log"
+    sha256: 07fb9f4aae2abe10a5be9614050064f7544a0f40acc26916e6fbec542ec4d605
+    bytes: 976
+    kind: file
+  runner:
+    kind: agent
+    harness: claude-code
+    harness_version: 2.1.332
+    model:
+    effort:
+  runtime:
+    os:
+      id: ubuntu
+      name: Ubuntu
+      version: '26.04'
+    kernel: 7.0.0-44-generic
+    arch: x86_64
+    platform: x86_64-linux-gnu
+    container: false
+    wsl: false
+    tz: PST
+    locale: en_US.UTF-8
+    ruby:
+      engine: ruby
+      version: 3.3.8
+      platform: x86_64-linux-gnu
+    polispec:
+      version: 0.61.3
+      edition: standard
+      commit: 5e76ddd73b786e01482d3a1cbec8e127d2835f12
+      dirty: false
+      install: pinned
+    rplugin: 1.20.6
+    enforce: enforce
+  target:
+    commit: 8618def35edea103a4310944801d2e077cebd08a
+    branch: feat/grade-build-notes
+    dirty: false
+    project: reach
+    env: dev
+    policy_digest: sha256:ee0111991d01f4410280942cec1e2c99d8f0ff6c95f0f9bf08fc4bc7dc273df6
+  prev: 752610df2b9c1a5f91303ab94a1bbdfcba48c85c2faaaa71596cc695f7c0b5de
+  digest: 243e80fdbade85e412c7dd61a665aa2cda06e4124945b92bbf377d473daaa2bc
 ```
