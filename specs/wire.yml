@@ -2,7 +2,7 @@ schema: teach-reach.wire/v1
 name: Teach-Reach wire protocol
 protocol: 1
 recorded: '2026-10-18'
-revision: 2026-11-29a
+revision: 2026-11-30a
 status: normative
 security_validation:
   id: W-VAL-1
@@ -2120,6 +2120,7 @@ receipts:
       fixture_version: grade only; null for an instructor's grade
       graded_by: "grade only, since revision 2026-10-26a: the instructor id of an instructor's grade (W-DOC-6); absent from an automatic grade"
       feedback: "grade only, since revision 2026-10-26a: the instructor's feedback text of at most 4000 characters, or null; absent from an automatic grade"
+      build_notes: "grade only, since revision 2026-11-30a: [{kind: type_check|wording|build, file, line?, column?, key?, message}] of at most 20 entries, message at most 240 characters; build notes about the part in a full build, never part of the score; [] when checked and clean; absent when not computed"
       validated_by: validation only
       note: validation only
       supersedes: optional

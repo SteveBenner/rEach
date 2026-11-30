@@ -1,5 +1,17 @@
 # FEATURES — rEach
 
+## A graded panel shows build notes that never change the score — 0.82.0
+
+A panel's grade receipt may carry `build_notes` (wire revision 2026-11-30a, W-RCPT-1): the course server's type-check errors and message keys outside the part, each naming the student's own file. rEach shows up to five of them under the graded line, introduced by "they do not change your score", with "and N more." for the rest. A receipt with no notes or an empty list reads exactly as before, and rEach 0.81.6 ignores the field.
+
+Verified on 2026-11-30 on Linux through `Reach::Receipts.message_for`, `Receipts.verify!` and `ReceiptAcks.record` with receipts signed by a throwaway key: absent, empty, nil and non-list notes give the 0.81.6 text; seven notes give five lines and "and 2 more."; a receipt carrying notes verifies, a tampered one is refused, and the acknowledgment digest covers the field. The same receipts on a pristine 0.81.6 give the same first line.
+
+Student-first audit: the notes name only the student's own files, say plainly that the score is unchanged, add no step or wait, and teach what a full build needs; nothing the student wrote leaves their computer.
+
+Wiring: Teach re-pins specs/wire.yml (PIN.yml); Teach 0.140.0 produces the field.
+
+Build ✅ · Deploy ⚪ on main, not yet on test
+
 ## The release gate scan reads smoke-ledger evidence paths as paths — 0.81.6
 
 The release scan's high-entropy check no longer flags the quoted evidence paths that `polispec smoke record` writes into `SMOKE-TESTS.md`. One long run directory name had blocked every later release with a high finding that only an override could pass. Only a relative file path on a ledger evidence line is skipped. Any other value on that line, any other key, the same line in another file, and every code literal are checked as before. It changes nothing a student runs.

@@ -10,6 +10,7 @@ module Reach
     POLL_INTERVAL_S = 30
     REGRADE_POLL_INTERVAL_S = 3600
     ON_RECORD_KINDS = %w[ingest grade validation].freeze
+    BUILD_NOTES_SHOWN = 5
 
     class << self
       def wait(submission_id:, kind: "ingest", timeout_s: 300)
@@ -276,7 +277,36 @@ module Reach
             time: Reach::Messages.course_time(receipt["received_at"])
           )
         end
-        [text, reference_text(receipt)].reject { |part| part.to_s.empty? }.join(" ")
+        text = [text, reference_text(receipt)].reject { |part| part.to_s.empty? }.join(" ")
+        notes = kind == "grade" ? build_note_lines(receipt) : []
+        ([text] + notes).join("\n")
+      end
+
+      def build_note_lines(receipt)
+        notes = receipt["build_notes"]
+        return [] unless notes.is_a?(Array) && !notes.empty?
+
+        lines = notes.first(BUILD_NOTES_SHOWN).filter_map { |note| build_note_line(note) }
+        return [] if lines.empty?
+
+        more = notes.size - BUILD_NOTES_SHOWN
+        lines << Reach::Messages.text("M-GRADE-NOTES-MORE", count: more) if more.positive?
+        [Reach::Messages.text("M-GRADE-NOTES")] + lines
+      end
+
+      def build_note_line(note)
+        return nil unless note.is_a?(Hash)
+
+        message = note["message"].to_s.strip.lines.first.to_s.strip
+        file = File.basename(note["file"].to_s)
+        return nil if message.empty? || file.empty?
+
+        line = note["line"]
+        if line.is_a?(Integer) && line.positive?
+          Reach::Messages.text("M-GRADE-NOTE-LINE", file: file, line: line, message: message)
+        else
+          Reach::Messages.text("M-GRADE-NOTE-LINE-NOLINE", file: file, message: message)
+        end
       end
 
       def notify_desktop(text)

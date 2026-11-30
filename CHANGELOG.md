@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.82.0] - 2026-11-30
+
+### Added
+
+- **A graded panel can show notes on how the part works in a full build (wire revision 2026-11-30a).** A grade receipt for a panel may now carry `build_notes`, at most 20 entries of `kind` (`type_check`, `wording` or `build`), `file`, optional `line`, `column` and `key`, and a `message` of at most 240 characters. When there are notes, the grade message ends with "Notes on how this part works in a full build (they do not change your score):" and up to five lines naming your own file, the line when there is one, and what a full build would say, then "and N more." when more remain. The notes are information only: the score and the checks passed are unchanged, a receipt with no notes or an empty list reads exactly as before, and the field is inside the signed receipt, so signature verification and the acknowledgment digest cover it. `Reach::Receipts.message_for` (`lib/reach/receipts.rb`), the four new messages `M-GRADE-NOTES`, `M-GRADE-NOTE-LINE`, `M-GRADE-NOTE-LINE-NOLINE` and `M-GRADE-NOTES-MORE` (`locales/en-US.yml`, `lib/reach/messages.rb`), and W-RCPT-1 in `specs/wire.yml`.
+
 ## [0.81.6] - 2026-11-29
 
 ### Fixed
