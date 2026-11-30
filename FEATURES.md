@@ -8,9 +8,9 @@ Verified on 2026-11-30 on Linux through `Reach::Receipts.message_for`, `Receipts
 
 Student-first audit: the notes name only the student's own files, say plainly that the score is unchanged, add no step or wait, and teach what a full build needs; nothing the student wrote leaves their computer.
 
-Wiring: Teach re-pins specs/wire.yml (PIN.yml); Teach 0.140.0 produces the field.
+Wiring: Teach re-pins specs/wire.yml (PIN.yml); Teach 0.140.1 produces the field and is on stable.
 
-Build ✅ · Deploy ⚪ on main, not yet on test
+Build ✅ · Deploy 🟡 on test (prm_e257d926c2791ebcb924, prerelease v0.82.0, health ok, smoke smk_d5f91196090d), not yet on stable
 
 ## The release gate scan reads smoke-ledger evidence paths as paths — 0.81.6
 
